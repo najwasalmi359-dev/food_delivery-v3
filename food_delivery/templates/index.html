@@ -1,0 +1,211 @@
+{% extends 'base.html' %}
+{% block title %}Daftar Menu — FoodDelivery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-banner {
+        background: linear-gradient(120deg, #e63946 0%, #f77f00 100%);
+        border-radius: 24px;
+        color: #fff;
+        padding: 2rem 2.25rem;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 12px 30px rgba(230, 57, 70, 0.22);
+    }
+
+    .hero-banner::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 220px;
+        height: 220px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.12);
+    }
+
+    .menu-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 35px rgba(15, 23, 42, 0.08);
+    }
+
+    .menu-visual {
+        height: 115px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .bg-food-1 { background: linear-gradient(135deg, #fff1eb 0%, #ace0f9 100%); }
+    .bg-food-2 { background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); }
+    .bg-food-3 { background: linear-gradient(135deg, #ffe29f 0%, #ffa99f 100%); }
+    .bg-food-4 { background: linear-gradient(135deg, #d4fc79 0%, #96e6a1 100%); }
+
+    .food-emoji {
+        font-size: 3.2rem;
+        filter: drop-shadow(0 6px 10px rgba(0,0,0,0.12));
+    }
+
+    .price-badge {
+        background: #ffffff;
+        color: var(--brand-primary);
+        font-weight: 800;
+        font-size: 1rem;
+        padding: 0.45rem 0.9rem;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .qty-group {
+        display: inline-flex;
+        align-items: center;
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .qty-btn {
+        border: none;
+        background: transparent;
+        width: 34px;
+        height: 38px;
+        font-weight: 700;
+        color: var(--text-main);
+        transition: background 0.15s;
+    }
+
+    .qty-btn:hover {
+        background: #e2e8f0;
+    }
+
+    .qty-input {
+        width: 42px;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--text-main);
+    }
+
+    .qty-input:focus {
+        outline: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Banner -->
+<div class="hero-banner mb-4">
+    <div class="row align-items-center position-relative" style="z-index: 1;">
+        <div class="col-lg-8">
+            <span class="badge bg-white text-danger rounded-pill px-3 py-2 fw-bold mb-2">
+                <i class="bi bi-lightning-charge-fill me-1"></i> Siap Antar Hangat
+            </span>
+            <h2 class="fw-extrabold mb-1">Halo, {{ session['username'] }}! Mau makan apa hari ini?</h2>
+            <p class="mb-0 opacity-90">
+                <i class="bi bi-geo-alt-fill me-1"></i> Alamat default: <strong>{{ session['alamat'] }}</strong>
+            </p>
+        </div>
+        <div class="col-lg-4 mt-3 mt-lg-0">
+            <div class="input-group shadow-sm" style="border-radius: 14px; overflow: hidden;">
+                <span class="input-group-text bg-white border-0 ps-3"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="menuSearch" class="form-control border-0 py-2.5" placeholder="Cari nasi goreng, mie, minuman...">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Header Section -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="bi bi-fire text-danger me-1"></i> Pilihan Menu Populer</h5>
+    <span class="text-muted small">{{ menus|length }} menu tersedia</span>
+</div>
+
+<!-- Menu Grid -->
+<div class="row g-4" id="menuGrid">
+    {% set icons = ['🍛', '🍜', '🍗', '🍢', '🧋', '🍹'] %}
+    {% for menu in menus %}
+    <div class="col-md-6 col-lg-4 menu-item" data-name="{{ menu['nama']|lower }} {{ menu['deskripsi']|lower }}">
+        <div class="card-modern menu-card h-100 p-3 d-flex flex-column">
+            <div class="menu-visual bg-food-{{ (loop.index0 % 4) + 1 }} mb-3">
+                <span class="food-emoji">{{ icons[loop.index0 % icons|length] }}</span>
+                <span class="price-badge">{{ menu['harga'] | rupiah }}</span>
+            </div>
+
+            <div class="px-1 flex-grow-1">
+                <h5 class="fw-bold mb-1">{{ menu['nama'] }}</h5>
+                <p class="text-muted small mb-3">{{ menu['deskripsi'] }}</p>
+            </div>
+
+            <form action="{{ url_for('order', menu_id=menu['id']) }}" method="POST" class="px-1 pt-2 border-top">
+                <div class="mb-2">
+                    <label class="form-label small text-muted fw-semibold mb-1">
+                        <i class="bi bi-geo-alt text-danger"></i> Alamat Tujuan
+                    </label>
+                    <input type="text" name="alamat" class="form-control form-control-modern form-control-sm" value="{{ session['alamat'] }}" placeholder="Alamat pengiriman" required>
+                </div>
+
+                <div class="d-flex align-items-center gap-2 mt-3">
+                    <div class="qty-group">
+                        <button type="button" class="qty-btn" onclick="changeQty(this, -1)">−</button>
+                        <input type="number" name="jumlah" class="qty-input" value="1" min="1" max="50" required readonly>
+                        <button type="button" class="qty-btn" onclick="changeQty(this, 1)">+</button>
+                    </div>
+                    <button type="submit" class="btn btn-brand flex-grow-1">
+                        <i class="bi bi-bag-plus-fill me-1"></i> Pesan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div id="emptySearch" class="text-center py-5 d-none">
+    <i class="bi bi-search fs-1 text-muted"></i>
+    <h6 class="fw-bold mt-2">Menu tidak ditemukan</h6>
+    <p class="text-muted small">Coba gunakan kata kunci pencarian yang lain.</p>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function changeQty(btn, delta) {
+    const input = btn.parentElement.querySelector('input[name="jumlah"]');
+    let val = parseInt(input.value) || 1;
+    val += delta;
+    if (val < 1) val = 1;
+    if (val > 50) val = 50;
+    input.value = val;
+}
+
+document.getElementById('menuSearch').addEventListener('input', function() {
+    const keyword = this.value.toLowerCase().trim();
+    const items = document.querySelectorAll('.menu-item');
+    let visibleCount = 0;
+
+    items.forEach(item => {
+        const text = item.getAttribute('data-name');
+        if (text.includes(keyword)) {
+            item.classList.remove('d-none');
+            visibleCount++;
+        } else {
+            item.classList.add('d-none');
+        }
+    });
+
+    const emptyBox = document.getElementById('emptySearch');
+    if (visibleCount === 0) {
+        emptyBox.classList.remove('d-none');
+    } else {
+        emptyBox.classList.add('d-none');
+    }
+});
+</script>
+{% endblock %}

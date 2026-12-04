@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}Login — FoodDelivery{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center py-4">
+    <div class="col-md-6 col-lg-5">
+        <div class="card-modern overflow-hidden">
+            <div class="p-4 text-center text-white" style="background: linear-gradient(135deg, #e63946, #ff758f);">
+                <div class="d-inline-flex align-items-center justify-content-center bg-white text-danger rounded-circle mb-2 shadow-sm" style="width: 56px; height: 56px; font-size: 1.6rem;">
+                    <i class="bi bi-bag-heart-fill"></i>
+                </div>
+                <h4 class="fw-bold mb-1">Selamat Datang Kembali</h4>
+                <p class="small mb-0 opacity-75">Masuk untuk memesan makanan favoritmu sekarang</p>
+            </div>
+
+            <div class="p-4 p-md-5">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold small text-secondary">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0" style="border-radius: 12px 0 0 12px;"><i class="bi bi-person text-muted"></i></span>
+                            <input type="text" name="username" class="form-control form-control-modern border-start-0" style="border-radius: 0 12px 12px 0;" placeholder="Masukkan username" required autofocus>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold small text-secondary">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light border-end-0" style="border-radius: 12px 0 0 12px;"><i class="bi bi-lock text-muted"></i></span>
+                            <input type="password" name="password" id="loginPassword" class="form-control form-control-modern border-start-0 border-end-0" placeholder="Masukkan password" required>
+                            <button class="btn btn-light border border-start-0" type="button" onclick="togglePass('loginPassword', this)" style="border-radius: 0 12px 12px 0;">
+                                <i class="bi bi-eye text-muted"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-brand w-100 py-2.5">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Masuk Sekarang
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-3 border-top">
+                    <span class="text-muted small">Belum punya akun?</span>
+                    <a href="{{ url_for('register') }}" class="fw-bold text-danger text-decoration-none small ms-1">Daftar di sini</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function togglePass(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+}
+</script>
+{% endblock %}

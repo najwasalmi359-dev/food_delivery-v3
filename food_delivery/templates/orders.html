@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}Pesanan Saya — FoodDelivery{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        font-weight: 700;
+        font-size: 0.8rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: 50px;
+    }
+
+    .status-diproses {
+        background-color: #fef3c7;
+        color: #b45309;
+    }
+
+    .status-dibatalkan {
+        background-color: #fee2e2;
+        color: #b91c1c;
+    }
+
+    .status-selesai {
+        background-color: #dcfce7;
+        color: #15803d;
+    }
+
+    .pulse-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #f59e0b;
+        animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+        0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+        70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+        100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <h3 class="fw-bold mb-1">Riwayat Pesanan Saya</h3>
+        <p class="text-muted small mb-0">Pantau atau batalkan pesanan makanan Anda yang masih diproses</p>
+    </div>
+    <a href="{{ url_for('index') }}" class="btn btn-brand">
+        <i class="bi bi-plus-lg me-1"></i> Pesan Lagi
+    </a>
+</div>
+
+{% if orders %}
+<div class="row g-3">
+    {% for order in orders %}
+    <div class="col-12">
+        <div class="card-modern p-3 p-md-4 {% if order['status'] == 'Dibatalkan' %}opacity-75{% endif %}">
+            <div class="row align-items-center g-3">
+                <div class="col-md-5">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="rounded-4 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width: 52px; height: 52px; background: {% if order['status'] == 'Dibatalkan' %}#f1f5f9{% else %}var(--brand-soft){% endif %}; color: {% if order['status'] == 'Dibatalkan' %}#64748b{% else %}var(--brand-primary){% endif %}; font-size: 1.4rem;">
+                            <i class="bi {% if order['status'] == 'Dibatalkan' %}bi-bag-x-fill{% else %}bi-bag-check-fill{% endif %}"></i>
+                        </div>
+                        <div>
+                            <span class="badge bg-light text-secondary border mb-1">Order #{{ order['id'] }}</span>
+                            <h5 class="fw-bold mb-0 {% if order['status'] == 'Dibatalkan' %}text-decoration-line-through text-muted{% endif %}">
+                                {{ order['nama'] }} <span class="text-muted fw-normal fs-6">(&times;{{ order['jumlah'] }})</span>
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="small text-muted mb-1"><i class="bi bi-geo-alt-fill text-danger me-1"></i> Alamat Pengiriman</div>
+                    <div class="fw-medium small">{{ order['alamat_pengiriman'] }}</div>
+                </div>
+
+                <div class="col-md-3 text-md-end">
+                    <div class="fw-extrabold fs-5 {% if order['status'] == 'Dibatalkan' %}text-muted{% else %}text-danger{% endif %} mb-2">
+                        {{ order['total_harga'] | rupiah }}
+                    </div>
+
+                    <div class="d-flex flex-wrap align-items-center justify-content-md-end gap-2">
+                        {% if order['status'] == 'Diproses' %}
+                            <span class="status-pill status-diproses">
+                                <span class="pulse-dot"></span> {{ order['status'] }}
+                            </span>
+                            <form action="{{ url_for('cancel_order', order_id=order['id']) }}" method="POST" class="d-inline"
+                                  onsubmit="return confirm('Apakah Anda yakin ingin membatalkan pesanan #{{ order['id'] }}?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold">
+                                    <i class="bi bi-x-circle me-1"></i> Batalkan
+                                </button>
+                            </form>
+                        {% elif order['status'] == 'Dibatalkan' %}
+                            <span class="status-pill status-dibatalkan">
+                                <i class="bi bi-x-circle-fill"></i> {{ order['status'] }}
+                            </span>
+                        {% else %}
+                            <span class="status-pill status-selesai">
+                                <i class="bi bi-check-circle-fill"></i> {{ order['status'] }}
+                            </span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card-modern p-5 text-center">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-light text-muted mb-3" style="width: 72px; height: 72px; font-size: 2rem;">
+        <i class="bi bi-bag-x"></i>
+    </div>
+    <h5 class="fw-bold">Belum Ada Pesanan</h5>
+    <p class="text-muted small mb-4">Kamu belum pernah memesan makanan. Yuk pilih menu favoritmu sekarang!</p>
+    <div>
+        <a href="{{ url_for('index') }}" class="btn btn-brand px-4">
+            <i class="bi bi-grid-fill me-1"></i> Lihat Daftar Menu
+        </a>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
